@@ -1,20 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronDown, Menu, X, LogOut, User, Shield, PlusCircle, Building2 } from 'lucide-react';
+import { ChevronDown, Menu, X, LogOut, User, Shield, PlusCircle, Building2, Newspaper } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-        <path d="M4 28V14L16 4L28 14V28H20V20H12V28H4Z" stroke="#00a4d6" strokeWidth="2.5" fill="none" />
-        <path d="M11 13H15V17H11V13Z" fill="#00a4d6" />
-      </svg>
-      <div className="leading-tight">
-        <span className="text-lg font-bold text-brand-blue block -mb-0.5">Affordable</span>
-        <span className="text-lg font-bold text-brand-blue">Housing<span className="font-normal text-brand-blue"> Finders</span></span>
-      </div>
-    </div>
+    <img
+      src="/logo.png"
+      alt="Affordable Housing Finders"
+      className="h-10 w-auto"
+    />
   );
 }
 
@@ -64,6 +59,9 @@ export default function Header() {
             <Link to="/properties" className="text-sm font-medium text-[#333333] hover:text-brand-blue transition-colors py-2">
               Find Housing
             </Link>
+            <a href="https://blog.affordablehousingfinders.com" className="text-sm font-medium text-[#333333] hover:text-brand-blue transition-colors py-2">
+              Blog
+            </a>
             {isAdmin && (
               <Link to="/admin" className="flex items-center gap-1 text-sm font-medium text-brand-blue hover:text-brand-dark-blue transition-colors py-2">
                 <Shield className="w-4 h-4" /> Admin
@@ -118,6 +116,9 @@ export default function Header() {
             <Link to="/list-property" className="flex items-center gap-2 text-sm font-medium text-[#333333] py-2" onClick={() => setMobileMenuOpen(false)}>
               <PlusCircle className="w-4 h-4" /> List Property
             </Link>
+            <a href="https://blog.affordablehousingfinders.com" className="flex items-center gap-2 text-sm font-medium text-[#333333] py-2" onClick={() => setMobileMenuOpen(false)}>
+              <Newspaper className="w-4 h-4" /> Blog
+            </a>
             {isAdmin && (
               <Link to="/admin" className="flex items-center gap-2 text-sm font-medium text-brand-blue py-2" onClick={() => setMobileMenuOpen(false)}>
                 <Shield className="w-4 h-4" /> Admin Dashboard

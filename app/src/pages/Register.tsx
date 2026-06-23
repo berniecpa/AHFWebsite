@@ -73,18 +73,11 @@ export default function Register() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <path
-                d="M4 28V14L16 4L28 14V28H20V20H12V28H4Z"
-                stroke="#00a4d6"
-                strokeWidth="2.5"
-                fill="none"
-              />
-              <path d="M11 13H15V17H11V13Z" fill="#00a4d6" />
-            </svg>
-            <span className="text-xl font-bold text-brand-blue">
-              Affordable Housing Finders
-            </span>
+            <img
+              src="/logo.png"
+              alt="Affordable Housing Finders"
+              className="h-9 w-auto"
+            />
           </Link>
           <h1 className="text-2xl font-bold text-[#333333]">
             Join as a Realtor
