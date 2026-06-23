@@ -8,21 +8,31 @@ import { TRPCError } from "@trpc/server";
 export const propertyRouter = createRouter({
   list: publicQuery
     .input(
-      z.object({
-        city: z.string().optional(),
-        state: z.string().optional(),
-        propertyType: z.enum(["apartment", "house", "condo", "townhouse"]).optional(),
-        minRent: z.number().optional(),
-        maxRent: z.number().optional(),
-        bedrooms: z.number().optional(),
-        status: z.enum(["available", "rented", "pending"]).default("available"),
-        limit: z.number().min(1).max(100).default(20),
-        offset: z.number().min(0).default(0),
-      }).optional()
+      z
+        .object({
+          city: z.string().optional(),
+          state: z.string().optional(),
+          propertyType: z
+            .enum(["apartment", "house", "condo", "townhouse"])
+            .optional(),
+          minRent: z.number().optional(),
+          maxRent: z.number().optional(),
+          bedrooms: z.number().optional(),
+          status: z
+            .enum(["available", "rented", "pending"])
+            .default("available"),
+          limit: z.number().min(1).max(100).default(20),
+          offset: z.number().min(0).default(0),
+        })
+        .optional()
     )
     .query(async ({ input }) => {
       const db = getDb();
-      const filters = input ?? { status: "available" as const, limit: 20, offset: 0 };
+      const filters = input ?? {
+        status: "available" as const,
+        limit: 20,
+        offset: 0,
+      };
       const conditions = [];
 
       const status = filters.status ?? "available";
@@ -30,12 +40,17 @@ export const propertyRouter = createRouter({
       const offset = filters.offset ?? 0;
 
       conditions.push(eq(properties.status, status));
-      if (filters.city) conditions.push(like(properties.city, `%${filters.city}%`));
-      if (filters.state) conditions.push(like(properties.state, `%${filters.state}%`));
-      if (filters.propertyType) conditions.push(eq(properties.propertyType, filters.propertyType));
-      if (filters.bedrooms !== undefined) conditions.push(eq(properties.bedrooms, filters.bedrooms));
+      if (filters.city)
+        conditions.push(like(properties.city, `%${filters.city}%`));
+      if (filters.state)
+        conditions.push(like(properties.state, `%${filters.state}%`));
+      if (filters.propertyType)
+        conditions.push(eq(properties.propertyType, filters.propertyType));
+      if (filters.bedrooms !== undefined)
+        conditions.push(eq(properties.bedrooms, filters.bedrooms));
 
-      const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+      const whereClause =
+        conditions.length > 0 ? and(...conditions) : undefined;
 
       const items = await db
         .select()
@@ -104,15 +119,16 @@ export const propertyRouter = createRouter({
         });
       }
 
-      const result = await db.insert(properties).values({
-        ...input,
-        bathrooms: input.bathrooms.toString(),
-        monthlyRent: input.monthlyRent.toString(),
-        realtorId: user.id,
-        status: "available",
-      });
+      const result = await db
+        .insert(properties)
+        .values({
+          ...input,
+          realtorId: user.id,
+          status: "available",
+        })
+        .returning({ id: properties.id });
 
-      return { id: Number(result[0].insertId), success: true };
+      return { id: Number(result[0].id), success: true };
     }),
 
   update: authedQuery
@@ -125,7 +141,9 @@ export const propertyRouter = createRouter({
         city: z.string().min(1).max(100).optional(),
         state: z.string().min(1).max(50).optional(),
         zipCode: z.string().min(1).max(20).optional(),
-        propertyType: z.enum(["apartment", "house", "condo", "townhouse"]).optional(),
+        propertyType: z
+          .enum(["apartment", "house", "condo", "townhouse"])
+          .optional(),
         bedrooms: z.number().min(0).optional(),
         bathrooms: z.number().min(0).optional(),
         squareFeet: z.number().optional(),
@@ -138,28 +156,41 @@ export const propertyRouter = createRouter({
       const db = getDb();
       const { id, ...data } = input;
 
-      const existing = await db.select().from(properties).where(eq(properties.id, id));
+      const existing = await db
+        .select()
+        .from(properties)
+        .where(eq(properties.id, id));
 
       if (!existing[0]) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "Property not found" });
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Property not found",
+        });
       }
 
       if (existing[0].realtorId !== ctx.user.id && ctx.user.role !== "admin") {
-        throw new TRPCError({ code: "FORBIDDEN", message: "You can only update your own properties" });
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "You can only update your own properties",
+        });
       }
 
       const updateData: Record<string, unknown> = {};
       if (data.title !== undefined) updateData.title = data.title;
-      if (data.description !== undefined) updateData.description = data.description;
+      if (data.description !== undefined)
+        updateData.description = data.description;
       if (data.address !== undefined) updateData.address = data.address;
       if (data.city !== undefined) updateData.city = data.city;
       if (data.state !== undefined) updateData.state = data.state;
       if (data.zipCode !== undefined) updateData.zipCode = data.zipCode;
-      if (data.propertyType !== undefined) updateData.propertyType = data.propertyType;
+      if (data.propertyType !== undefined)
+        updateData.propertyType = data.propertyType;
       if (data.bedrooms !== undefined) updateData.bedrooms = data.bedrooms;
-      if (data.bathrooms !== undefined) updateData.bathrooms = data.bathrooms.toString();
-      if (data.squareFeet !== undefined) updateData.squareFeet = data.squareFeet;
-      if (data.monthlyRent !== undefined) updateData.monthlyRent = data.monthlyRent.toString();
+      if (data.bathrooms !== undefined) updateData.bathrooms = data.bathrooms;
+      if (data.squareFeet !== undefined)
+        updateData.squareFeet = data.squareFeet;
+      if (data.monthlyRent !== undefined)
+        updateData.monthlyRent = data.monthlyRent;
       if (data.status !== undefined) updateData.status = data.status;
       if (data.images !== undefined) updateData.images = data.images;
 
@@ -171,14 +202,23 @@ export const propertyRouter = createRouter({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const db = getDb();
-      const existing = await db.select().from(properties).where(eq(properties.id, input.id));
+      const existing = await db
+        .select()
+        .from(properties)
+        .where(eq(properties.id, input.id));
 
       if (!existing[0]) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "Property not found" });
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Property not found",
+        });
       }
 
       if (existing[0].realtorId !== ctx.user.id && ctx.user.role !== "admin") {
-        throw new TRPCError({ code: "FORBIDDEN", message: "You can only delete your own properties" });
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "You can only delete your own properties",
+        });
       }
 
       await db.delete(properties).where(eq(properties.id, input.id));

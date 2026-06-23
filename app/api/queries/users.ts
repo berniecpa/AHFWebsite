@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import * as schema from "@db/schema";
 import type { InsertUser } from "@db/schema";
 import { getDb } from "./connection";
-import { env } from "../lib/env";
 
 export async function findUserByUnionId(unionId: string) {
   const rows = await getDb()
@@ -13,24 +12,17 @@ export async function findUserByUnionId(unionId: string) {
   return rows.at(0);
 }
 
+// Insert-or-update a user keyed by `unionId` (the Firebase uid). The role is
+// only written when explicitly provided, so an existing user's role is never
+// downgraded by a routine sign-in.
 export async function upsertUser(data: InsertUser) {
-  const values = { ...data };
-  const updateSet: Partial<InsertUser> = {
-    lastSignInAt: new Date(),
-    ...data,
-  };
-
-  if (
-    values.role === undefined &&
-    values.unionId &&
-    values.unionId === env.ownerUnionId
-  ) {
-    values.role = "admin";
-    updateSet.role = "admin";
+  const updateSet: Partial<InsertUser> = { ...data, lastSignInAt: new Date() };
+  if (data.role === undefined) {
+    delete updateSet.role;
   }
 
   await getDb()
     .insert(schema.users)
-    .values(values)
-    .onDuplicateKeyUpdate({ set: updateSet });
+    .values(data)
+    .onConflictDoUpdate({ target: schema.users.unionId, set: updateSet });
 }

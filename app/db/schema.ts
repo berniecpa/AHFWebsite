@@ -1,57 +1,58 @@
-import {
-  mysqlTable,
-  mysqlEnum,
-  serial,
-  varchar,
-  text,
-  timestamp,
-  int,
-  decimal,
-  json,
-  bigint,
-} from "drizzle-orm/mysql-core";
+import { sqliteTable, integer, text, real } from "drizzle-orm/sqlite-core";
 
-export const users = mysqlTable("users", {
-  id: serial("id").primaryKey(),
-  unionId: varchar("unionId", { length: 255 }).notNull().unique(),
-  name: varchar("name", { length: 255 }),
-  email: varchar("email", { length: 320 }),
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  unionId: text("unionId").notNull().unique(),
+  name: text("name"),
+  email: text("email"),
   avatar: text("avatar"),
-  role: mysqlEnum("role", ["user", "realtor", "admin"]).default("user").notNull(),
-  phone: varchar("phone", { length: 50 }),
-  company: varchar("company", { length: 255 }),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt")
-    .defaultNow()
-    .notNull()
-    .$onUpdate(() => new Date()),
-  lastSignInAt: timestamp("lastSignInAt").defaultNow().notNull(),
+  role: text("role", { enum: ["user", "realtor", "admin"] })
+    .default("user")
+    .notNull(),
+  phone: text("phone"),
+  company: text("company"),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .notNull(),
+  updatedAt: integer("updatedAt", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date())
+    .notNull(),
+  lastSignInAt: integer("lastSignInAt", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .notNull(),
 });
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-export const properties = mysqlTable("properties", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 255 }).notNull(),
+export const properties = sqliteTable("properties", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
   description: text("description"),
-  address: varchar("address", { length: 500 }).notNull(),
-  city: varchar("city", { length: 100 }).notNull(),
-  state: varchar("state", { length: 50 }).notNull(),
-  zipCode: varchar("zipCode", { length: 20 }).notNull(),
-  propertyType: mysqlEnum("propertyType", ["apartment", "house", "condo", "townhouse"]).notNull(),
-  bedrooms: int("bedrooms").default(0),
-  bathrooms: decimal("bathrooms", { precision: 3, scale: 1 }).default("0"),
-  squareFeet: int("squareFeet"),
-  monthlyRent: decimal("monthlyRent", { precision: 10, scale: 2 }).notNull(),
-  status: mysqlEnum("status", ["available", "rented", "pending"]).default("available").notNull(),
-  images: json("images").$type<string[]>(),
-  realtorId: bigint("realtorId", { mode: "number", unsigned: true }).notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt")
-    .defaultNow()
-    .notNull()
-    .$onUpdate(() => new Date()),
+  address: text("address").notNull(),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  zipCode: text("zipCode").notNull(),
+  propertyType: text("propertyType", {
+    enum: ["apartment", "house", "condo", "townhouse"],
+  }).notNull(),
+  bedrooms: integer("bedrooms").default(0),
+  bathrooms: real("bathrooms").default(0),
+  squareFeet: integer("squareFeet"),
+  monthlyRent: real("monthlyRent").notNull(),
+  status: text("status", { enum: ["available", "rented", "pending"] })
+    .default("available")
+    .notNull(),
+  images: text("images", { mode: "json" }).$type<string[]>(),
+  realtorId: integer("realtorId").notNull(),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .notNull(),
+  updatedAt: integer("updatedAt", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
 export type Property = typeof properties.$inferSelect;

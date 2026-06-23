@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import superjson from "superjson";
 import type { AppRouter } from "../../api/router";
 import type { ReactNode } from "react";
+import { auth } from "@/lib/firebase";
 
 export const trpc = createTRPCReact<AppRouter>();
 
@@ -13,11 +14,18 @@ const trpcClient = trpc.createClient({
     httpBatchLink({
       url: "/api/trpc",
       transformer: superjson,
-      fetch(input, init) {
-        return globalThis.fetch(input, {
-          ...(init ?? {}),
-          credentials: "include",
-        });
+      // Attach the current Firebase ID token so the Worker can authenticate
+      // the request. getIdToken() returns a cached token and refreshes it when
+      // it is close to expiring.
+      async headers() {
+        const user = auth.currentUser;
+        if (!user) return {};
+        try {
+          const token = await user.getIdToken();
+          return { Authorization: `Bearer ${token}` };
+        } catch {
+          return {};
+        }
       },
     }),
   ],
@@ -26,9 +34,7 @@ const trpcClient = trpc.createClient({
 export function TRPCProvider({ children }: { children: ReactNode }) {
   return (
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </trpc.Provider>
   );
 }

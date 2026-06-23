@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ahf-website",
+  "main": "api/index.ts",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist/public",
+    "binding": "ASSETS"
+  },
+  // Custom domains served by this Worker. Wrangler provisions the proxied DNS
+  // record + edge SSL cert for each on deploy (the zone is on Cloudflare).
+  "routes": [
+    { "pattern": "affordablehousingfinders.com", "custom_domain": true },
+    { "pattern": "www.affordablehousingfinders.com", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ahf-website-db",
+      "database_id": "d8b7c8e4-47cc-4255-b760-c27a92fec62f"
+    }
+  ],
+  "vars": {
+    "NODE_ENV": "production",
+    // Firebase project id used to verify ID tokens. Fill this in (also set the
+    // matching VITE_FIREBASE_* values at build time) to activate sign-in.
+    "FIREBASE_PROJECT_ID": "ahf-website-7d3b4",
+    // Optional: this email is granted the admin role on first sign-in.
+    "OWNER_EMAIL": "bernardcpa@protonmail.com"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
